@@ -1,41 +1,122 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
 # SPDX-License-Identifier: Apache-2.0
+#
 
 DEVICE_PATH := device/motorola/fogos
+KERNEL_PREBUILT_PATH := device/motorola/fogos-kernel/6.1
 
-include device/motorola/sm6375-common/BoardConfigCommon.mk
+ALLOW_MISSING_DEPENDENCIES := true
+
+# Architecture
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-a-branchprot
+TARGET_CPU_ABI := arm64-v8a
+TARGET_CPU_ABI2 :=
+TARGET_CPU_VARIANT := generic
+TARGET_CPU_VARIANT_RUNTIME := kryo300
 
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := fogos
-BOARD_KERNEL_CMDLINE += androidboot.hab.product=fogos androidboot.hab.cid=50 androidboot.hab.csv=8
+TARGET_NO_BOOTLOADER := true
 
-# Display
-TARGET_SCREEN_DENSITY := 280
-TARGET_RECOVERY_UI_MARGIN_HEIGHT := 90
+# Kernel (prebuilt GKI)
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_KERNEL_IMAGE_NAME := Image
+BOARD_RAMDISK_USE_LZ4 := true
+BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+TARGET_NEEDS_DTBOIMAGE := true
+TARGET_FORCE_PREBUILT_KERNEL := true
+TARGET_PREBUILT_KERNEL := $(KERNEL_PREBUILT_PATH)/Image
+BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PREBUILT_PATH)/dtb
+BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_PREBUILT_PATH)/dtbo.img
+# The bootloader rewrites the serial console arguments to null itself, but
+# fails to boot when they are absent; keep them as on stock.
+BOARD_KERNEL_CMDLINE := \
+    androidboot.console=ttyMSM0 \
+    androidboot.serialconsole=0 \
+    androidboot.hardware=qcom \
+    androidboot.memcg=1 \
+    androidboot.usbcontroller=4e00000.dwc3 \
+    console=ttyMSM0,115200n8 \
+    ip6table_raw.raw_before_defrag=1 \
+    iptable_raw.raw_before_defrag=1 \
+    androidboot.selinux=permissive \
+    log_buf_len=2M \
+    pstore.compress=none
+BOARD_KERNEL_CMDLINE += androidboot.hab.product=fogos androidboot.hab.cid=50 androidboot.hab.csv=8
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(KERNEL_PREBUILT_PATH)/modules.load.recovery))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(addprefix $(KERNEL_PREBUILT_PATH)/modules/,$(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD))
+BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
+
+# Platform
+BOARD_USES_QCOM_HARDWARE := true
+TARGET_BOARD_PLATFORM := blair
+OVERRIDE_QCOM_HARDWARE_VARIANT := sm6375-6.1
+
+# A/B
+AB_OTA_UPDATER := true
+
+AB_OTA_PARTITIONS += \
+    boot \
+    dtbo \
+    vendor_boot \
+    vbmeta \
+    vbmeta_system
 
 # Partitions
-BOARD_MOT_DP_GROUP_SIZE := 5901385728
+BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+BOARD_DTBOIMG_PARTITION_SIZE := 25165824
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_SUPER_PARTITION_SIZE := 5905580032
+BOARD_MOT_DP_GROUP_SIZE := 5901385728
+BOARD_MOT_DP_GROUP_PARTITION_LIST := product system system_ext vendor vendor_dlkm
+BOARD_SUPER_PARTITION_GROUPS := mot_dp_group
+BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 32)
+BOARD_HAS_LARGE_FILESYSTEM := true
+BOARD_USES_METADATA_PARTITION := true
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USERIMAGES_USE_F2FS := true
+TARGET_USES_MKE2FS := true
 
-# Properties
-TARGET_SYSTEM_PROP += $(DEVICE_PATH)/properties/system.prop
-TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/properties/system_ext.prop
-TARGET_PRODUCT_PROP += $(DEVICE_PATH)/properties/product.prop
-TARGET_VENDOR_PROP += $(DEVICE_PATH)/properties/vendor.prop
+# Filesystems on dynamic partitions are resized in TWRP
+PRODUCT_BUILD_SUPER_PARTITION := false
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# Security patch levels
-BOOT_SECURITY_PATCH := 2025-03-01
-VENDOR_SECURITY_PATCH := 2026-09-01
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 16
-BOARD_AVB_ROLLBACK_INDEX := 16
+# Recovery
+BOARD_USES_RECOVERY_AS_BOOT := false
+BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
+BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := false
+TARGET_NO_RECOVERY := false
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
+TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+TARGET_RECOVERY_UI_MARGIN_HEIGHT := 90
 
-# VINTF
-DEVICE_MANIFEST_FILE += \
-    $(DEVICE_PATH)/manifest_camera.xml \
-    $(DEVICE_PATH)/manifest_fingerprint.xml
-ODM_MANIFEST_SKUS := b d dn n
-$(foreach sku,$(ODM_MANIFEST_SKUS), \
-    $(eval ODM_MANIFEST_$(call to-upper,$(sku))_FILES := $(DEVICE_PATH)/sku/manifest_$(sku).xml))
+# Crypto
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
 
-include vendor/motorola/fogos/BoardConfigVendor.mk
-# Sepolicy
-BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+# TWRP specific
+TW_THEME := portrait_mdpi
+RECOVERY_SDCARD_ON_DATA := true
+TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
+TW_MAX_BRIGHTNESS := 4095
+TW_DEFAULT_BRIGHTNESS := 200
+TW_Y_OFFSET := 90
+TW_H_OFFSET := -90
+TW_EXTRA_LANGUAGES := true
+TW_INCLUDE_RESETPROP := true
+TW_INCLUDE_REPACKTOOLS := true
+TW_INCLUDE_FASTBOOTD := true
+TW_USE_TOOLBOX := true
+TW_EXCLUDE_TWRPAPP := true
+TW_NO_SCREEN_BLANK := true
+TW_SUPPORT_INPUT_1_2_HAPTICS := true
+TW_FRAMERATE := 60
