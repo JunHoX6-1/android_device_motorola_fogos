@@ -21,3 +21,13 @@ on fs
 
 on property:dev.mnt.blk.firmware=*
     write /sys/kernel/boot_adsp/boot 1
+
+service qseecomd /system/bin/qseecomd
+    class late_start
+    user root
+    group root
+    disabled
+    seclabel u:r:su:s0
+
+on property:sys.usb.configfs=1
+    start qseecomd
