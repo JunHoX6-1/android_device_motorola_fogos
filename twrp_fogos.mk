@@ -10,14 +10,14 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
 
-# Inherit some common OrangeFox stuff.
+# Inherit some common OrangeFox (https://gitlab.com/OrangeFox) stuff.
 $(call inherit-product, vendor/twrp/config/common.mk)
 
 # Inherit from fogos device
 $(call inherit-product, device/motorola/fogos/device.mk)
 
 PRODUCT_DEVICE := fogos
-PRODUCT_NAME := ofox_fogos
+PRODUCT_NAME := twrp_fogos
 PRODUCT_BRAND := motorola
 PRODUCT_MANUFACTURER := motorola
 PRODUCT_MODEL := moto g34 5G

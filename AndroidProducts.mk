@@ -5,8 +5,8 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/ofox_fogos.mk
+    $(LOCAL_DIR)/twrp_fogos.mk
 
 COMMON_LUNCH_CHOICES := \
-    ofox_fogos-eng \
-    ofox_fogos-userdebug
+    twrp_fogos-eng \
+    twrp_fogos-userdebug
