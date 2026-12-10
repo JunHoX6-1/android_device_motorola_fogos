@@ -6,6 +6,9 @@
 
 LOCAL_PATH := device/motorola/fogos
 
+# Dynamic partitions are resized in recovery
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+
 PRODUCT_SHIPPING_API_LEVEL := 33
 
 PRODUCT_PROPERTY_OVERRIDES += \
