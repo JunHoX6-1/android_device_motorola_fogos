@@ -6,6 +6,9 @@
 
 LOCAL_PATH := device/motorola/fogos
 
+# Dynamic partitions are resized in TWRP
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+
 PRODUCT_PACKAGES += \
     fastbootd \
     update_engine \
