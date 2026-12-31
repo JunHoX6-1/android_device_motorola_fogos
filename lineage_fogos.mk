@@ -12,3 +12,9 @@ PRODUCT_BRAND := motorola
 PRODUCT_MODEL := moto g34 5G
 PRODUCT_GMS_CLIENTID_BASE := android-motorola
 TARGET_BOOT_ANIMATION_RES := 720
+
+# Synkaeon build
+SYNK_BUILD_TYPE := Unofficial
+TARGET_BUILD_APERTURE_CAMERA := false
+TARGET_ENABLE_BLUR := true
+WITH_GMS := true
